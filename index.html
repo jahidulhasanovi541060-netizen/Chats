@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#075e54">
+  <title>RandomTalk — Meet through conversation</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <main id="ageGate" class="gate">
+    <section class="gate-card">
+      <div class="brand-mark">R</div>
+      <h1>RandomTalk</h1>
+      <p>Meet someone new through a simple text conversation.</p>
+      <div class="notice"><b>Adults only (18+)</b><br>RandomTalk is intended for adults. Never share your phone number, address, passwords, financial details, or social accounts with strangers.</div>
+      <label class="check"><input id="ageConfirm" type="checkbox"> I confirm that I am 18 or older and agree to follow the safety rules.</label>
+      <button id="enterBtn" class="primary" disabled>Continue</button>
+      <small>Text chat only • No calls • No contact exchange</small>
+    </section>
+  </main>
+
+  <div id="app" class="app hidden">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark small">R</div><div><b>RandomTalk</b><small>Anonymous text chat</small></div></div>
+      <div class="top-actions">
+        <span id="connection" class="connection">Demo mode</span>
+        <button id="themeBtn" class="icon-btn" title="Change theme">◐</button>
+        <button id="settingsBtn" class="icon-btn" title="Settings">⚙</button>
+      </div>
+    </header>
+
+    <section class="layout">
+      <aside class="sidebar">
+        <div class="side-heading"><h2>Discover</h2><span class="online-dot"></span></div>
+        <div class="profile-card"><div class="avatar">?</div><div><b>Anonymous</b><small>Your identity stays private</small></div></div>
+        <div class="side-info"><b>How it works</b><p>Tap Start to find an available adult. You can end or skip a chat at any time.</p></div>
+        <div class="safety"><b>Safety first</b><p>Keep conversations respectful. Do not share personal or financial information.</p><button id="safetyBtn" class="text-btn">Read safety rules</button></div>
+        <div class="side-footer">RandomTalk · Beta</div>
+      </aside>
+
+      <section class="chat-panel">
+        <div class="chat-head">
+          <div class="person"><div class="avatar" id="peerAvatar">?</div><div><b id="peerName">Not connected</b><small id="peerStatus">Ready when you are</small></div></div>
+          <div class="chat-tools"><button id="searchBtn" class="icon-btn" title="Search messages">⌕</button><button id="reportBtn" class="icon-btn" title="Report user" disabled>⚑</button><button id="blockBtn" class="icon-btn" title="Block user" disabled>⊘</button></div>
+        </div>
+        <div id="searchBar" class="searchbar hidden"><input id="searchInput" placeholder="Search this conversation"><button id="closeSearch">✕</button></div>
+        <div id="messages" class="messages">
+          <div class="welcome"><div class="welcome-icon">✦</div><h2>Your next conversation starts here</h2><p>Press <b>Start chatting</b> to look for someone online.</p><span class="secure">🔒 Anonymous · Adults only · Text only</span></div>
+        </div>
+        <div class="chat-bottom">
+          <div id="typing" class="typing"></div>
+          <div class="composer-row">
+            <button id="emojiBtn" class="icon-btn" title="Emoji" disabled>☺</button>
+            <textarea id="messageInput" rows="1" placeholder="Write a message…" disabled maxlength="1000"></textarea>
+            <button id="sendBtn" class="send-btn" disabled>➤</button>
+          </div>
+          <div id="emojiTray" class="emoji-tray hidden">😀 😂 😊 😍 🙌 👍 ❤️ 🎉 🤔 😅 🌸 ✨</div>
+          <div class="composer-note">Never share personal details. Messages may be reviewed after a report.</div>
+        </div>
+      </section>
+
+      <aside class="rightbar">
+        <h3>Conversation</h3>
+        <div class="stat"><span>Messages</span><b id="messageCount">0 / 100</b></div>
+        <div class="progress"><i id="progressBar"></i></div>
+        <p class="muted">After 100 messages, you can choose to keep chatting in RandomTalk. Personal contact exchange and direct calls are not available.</p>
+        <button id="startBtn" class="primary start">Start chatting</button>
+        <button id="nextBtn" class="secondary hidden">Find someone else</button>
+        <button id="endBtn" class="outline hidden">End conversation</button>
+        <div class="tip"><b>Quick tip</b><p>Be kind, avoid pressure, and end the chat if anything feels uncomfortable.</p></div>
+      </aside>
+    </section>
+    <footer class="mobile-footer">RandomTalk · Keep it respectful</footer>
+  </div>
+
+  <dialog id="settingsDialog">
+    <form method="dialog" class="dialog-card">
+      <div class="dialog-head"><h2>Settings</h2><button class="icon-btn">✕</button></div>
+      <label class="setting-row">Theme <select id="themeSelect"><option value="whatsapp">WhatsApp Style (Green)</option><option value="minimal">Minimal White</option></select></label>
+      <label class="setting-row">Sound notifications <input id="soundToggle" type="checkbox" checked></label>
+      <p class="muted">Your theme preference is saved on this device only.</p>
+      <button class="primary">Done</button>
+    </form>
+  </dialog>
+  <dialog id="safetyDialog">
+    <form method="dialog" class="dialog-card">
+      <div class="dialog-head"><h2>Safety rules</h2><button class="icon-btn">✕</button></div>
+      <ul class="rules">
+        <li>RandomTalk is for adults aged 18 and over.</li>
+        <li>Never share phone numbers, email addresses, social IDs, home/work addresses, passwords, or payment information.</li>
+        <li>Do not send threats, harassment, sexual content, or illegal material.</li>
+        <li>Use Report or Block whenever a conversation feels unsafe.</li>
+        <li>Do not assume another user’s identity is verified.</li>
+      </ul>
+      <button class="primary">I understand</button>
+    </form>
+  </dialog>
+  <dialog id="reportDialog">
+    <form method="dialog" class="dialog-card" id="reportForm">
+      <div class="dialog-head"><h2>Report conversation</h2><button class="icon-btn">✕</button></div>
+      <label>Reason <select id="reportReason"><option>Harassment or bullying</option><option>Inappropriate content</option><option>Scam or suspicious behaviour</option><option>Threats or safety concern</option><option>Other</option></select></label>
+      <label>Details (optional)<textarea id="reportDetails" maxlength="500" placeholder="Tell us what happened"></textarea></label>
+      <button id="submitReport" class="primary">Submit report</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
